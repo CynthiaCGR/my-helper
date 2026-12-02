@@ -185,16 +185,25 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .page-head p { color: var(--muted); max-width: 720px; }
 
 /* ---- Home -------------------------------------------------------------- */
+body[data-page="home"] { isolation: isolate; }
+body[data-page="home"]::before {
+  content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; opacity: 0.78;
+  background: url("../assets/home-map.svg") center center / cover no-repeat;
+}
+@keyframes home-map-fade-out {
+  from { opacity: 0.78; }
+  to { opacity: 0.08; }
+}
+@supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+  body[data-page="home"]::before {
+    animation: home-map-fade-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0% 100%;
+  }
+}
 .hero {
   display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px;
   align-items: center; padding: 56px 0 40px; position: relative; isolation: isolate;
-}
-.hero::before {
-  content: ""; position: absolute; z-index: -1; inset: 8px 0 8px 18%;
-  border-radius: 32px; pointer-events: none; opacity: 0.82;
-  background:
-    linear-gradient(90deg, rgba(243, 245, 242, 0.96), rgba(243, 245, 242, 0.64) 28%, rgba(243, 245, 242, 0.12) 72%),
-    url("../assets/home-map.svg") 64% center / cover no-repeat;
 }
 .hero p.lead { font-size: 18px; color: var(--muted); max-width: 580px; }
 #hero-actions .btn:hover,
