@@ -60,7 +60,7 @@ App.ready.then(user => {
   App.confirmTwice(document.getElementById('delete-button'), 'Delete my account', 'Click again to permanently delete', () => {
     Database.deleteAccount(user.phone);
     Session.clear();
-    Flash.set('Your account and all of its data were deleted.', 'info');
+    Flash.set('Your account and activity data were deleted. Your phone and email cannot be registered again.', 'info');
     window.location.href = 'index.html';
   });
 });

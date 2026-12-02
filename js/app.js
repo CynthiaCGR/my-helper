@@ -181,6 +181,7 @@ const App = {
     Database.load();
     await ensureDemoData();
     const record = Database.findUser(Session.get());
+    if (!record) Session.clear();
     if (record && record.role === 'owner' && record.status === 'suspended') {
       Session.clear();
       this.user = null;

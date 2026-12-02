@@ -27,17 +27,7 @@ const COMMANDS = [
 const GENERIC_REPLY = 'MyHelper: Invalid details. Check your password and command, then try again.';
 
 const MyHelper = {
-  // The steps shown in the "How My Helper handled it" panel.
-  STEPS: [
-    { id: 'send', label: 'Send SMS' },
-    { id: 'read', label: 'Reads SMS' },
-    { id: 'verify', label: 'Verify password' },
-    { id: 'check', label: 'Checks requirement' },
-    { id: 'fulfil', label: 'Fulfil requirement' },
-    { id: 'reply', label: 'Send requested details' }
-  ],
-
-  /* ---- Daily limit (sequence diagram loop: 3 requests a day) ---------- */
+  /* ---- Daily limit (sequence diagram loop: 5 requests a day) ---------- */
   usage(phone) {
     const today = localDateKey();
     const entry = Database.data.usage[phone];

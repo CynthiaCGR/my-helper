@@ -28,11 +28,11 @@ App.ready.then(() => {
       .join('');
   }
 
-  document.getElementById('fill-registration-demo').addEventListener('click', () => {
+  function fillSampleRegistration() {
     if (detailsForm.hidden) showStep(1);
-    name.value = DEMO_USER_ACCOUNT.name;
-    phone.value = formatPhone(DEMO_USER_ACCOUNT.phone);
-    email.value = DEMO_USER_ACCOUNT.email;
+    name.value = DEMO_OWNER_ACCOUNT.name;
+    phone.value = formatPhone(DEMO_OWNER_ACCOUNT.phone);
+    email.value = DEMO_OWNER_ACCOUNT.email;
     const errors = Validator.validateRegistration({ name: name.value, phone: phone.value, email: email.value });
     setFieldError(name, errors.name);
     setFieldError(phone, errors.phone);
@@ -42,12 +42,15 @@ App.ready.then(() => {
       return;
     }
 
-    password.value = confirm.value = DEMO_USER_ACCOUNT.password;
+    password.value = confirm.value = DEMO_OWNER_ACCOUNT.password;
     setFieldError(password, '');
     setFieldError(confirm, '');
     renderStrength();
     showStep(2);
-  });
+  }
+
+  document.getElementById('fill-registration-demo').addEventListener('click', fillSampleRegistration);
+  if (new URLSearchParams(window.location.search).get('sample') === 'owner') fillSampleRegistration();
 
   // Step 1 → validate details (Validate_Registration)
   detailsForm.addEventListener('submit', event => {

@@ -10,8 +10,8 @@
 
 const STORAGE_KEY = 'myhelper-data-v1';
 
-// Sequence diagram (Figure 12.3): "Can send SMS 3 times a day".
-const DAILY_LIMIT = 3;
+// Sequence diagram (Figure 12.3): "Can send SMS 5 times a day".
+const DAILY_LIMIT = 5;
 
 // Sample screen PIN for the simulated phone. Interview FR-05 says the phone's
 // existing PIN unlocks it; 2468 is carried forward from the paired prototype.
@@ -36,9 +36,8 @@ const SAMPLE_CONTACTS = [
   { name: 'Mom', phone: '2025550107' }
 ];
 
-// Demo account so an instructor can explore without setting anything up.
-// This is fictional sample data, not a real credential.
-const DEMO_ACCOUNT = {
+// Registration sample; this Owner does not exist until the form is submitted.
+const DEMO_OWNER_ACCOUNT = {
   name: 'Jordan Demo',
   phone: '2025550100',
   email: 'demo@myhelper.test',
@@ -63,32 +62,26 @@ const DEMO_FAILED_OWNER = {
   password: 'Watch#2026'
 };
 const DEMO_OWNER_PHONES = [
-  DEMO_ACCOUNT.phone,
   DEMO_SUSPENDED_OWNER.phone,
   DEMO_FAILED_OWNER.phone
 ];
-// These are registration examples only; this account is not created until someone registers it.
-const DEMO_USER_ACCOUNT = {
-  name: 'Taylor Sample',
-  phone: '2025550120',
-  email: 'user@myhelper.test',
-  password: 'HelperUser#2026'
-};
 const DEMO_SENDER = '2025550199'; // the "borrowed phone" in sample data
 
 const Database = {
   data: null,
+  needsLegacyDemoOwnerMigration: false,
 
   emptyData() {
     return {
-      version: 1,
+      version: 2,
       users: [],          // User records (name, phone, email, role, password hash)
       devices: {},        // phone number -> simulated device state
       messages: [],       // SMS history: requests in and replies out
       failedAttempts: [], // FR-07 / SR-03: failed password attempts
       locations: [],      // DR-02: location history
       usage: {},          // phone number -> { date, count } for the daily limit
-      deletedDemoOwners: []
+      deletedDemoOwners: [],
+      deletedAccounts: [] // phone/email pairs blocked from future registration
     };
   },
 
@@ -99,10 +92,15 @@ const Database = {
     } catch (error) {
       parsed = null;
     }
+    this.needsLegacyDemoOwnerMigration = Boolean(
+      parsed && Array.isArray(parsed.users) && Number(parsed.version || 1) < 2
+    );
     this.data = parsed && Array.isArray(parsed.users)
       ? Object.assign(this.emptyData(), parsed)
       : this.emptyData();
+    this.data.version = 2;
     if (!Array.isArray(this.data.deletedDemoOwners)) this.data.deletedDemoOwners = [];
+    if (!Array.isArray(this.data.deletedAccounts)) this.data.deletedAccounts = [];
     return this.data;
   },
 
@@ -142,9 +140,15 @@ const Database = {
     return this.data.locations.filter(l => l.owner === phone);
   },
 
-  // BR-04: deleting an account permanently removes all of its data.
-  deleteAccount(phone) {
+  // BR-04: remove account activity and block its phone/email from registration.
+  deleteAccount(phone, preventRegistration = true) {
     const d = this.data;
+    const user = d.users.find(record => record.phone === phone);
+    if (preventRegistration && user && !d.deletedAccounts.some(deleted =>
+      deleted.phone === user.phone || (user.email && deleted.email === user.email)
+    )) {
+      d.deletedAccounts.push({ phone: user.phone, email: user.email });
+    }
     if (DEMO_OWNER_PHONES.includes(phone) && !d.deletedDemoOwners.includes(phone)) {
       d.deletedDemoOwners.push(phone);
     }
@@ -158,47 +162,24 @@ const Database = {
   },
 
   resetAll() {
+    const deletedAccounts = this.data.deletedAccounts;
     this.data = this.emptyData();
-    this.save();
+    this.data.deletedAccounts = deletedAccounts;
+    return this.save();
   }
 };
 
 /* --------------------------------------------------------------------------
-   Sample data: creates demo owner/admin and dashboard accounts the first time
-   the site is opened in a browser. The demo owner gets past History activity.
+   Sample data: creates the demo admin and dashboard accounts the first time
+   the site is opened in a browser.
    -------------------------------------------------------------------------- */
 async function ensureDemoData() {
-  const demoOwner = Database.findUser(DEMO_ACCOUNT.phone);
-  if (!demoOwner && !Database.findUser(DEMO_ACCOUNT.email) && !Database.data.deletedDemoOwners.includes(DEMO_ACCOUNT.phone)) {
-    const phone = DEMO_ACCOUNT.phone;
-    Database.data.users.push({
-      name: DEMO_ACCOUNT.name,
-      phone,
-      email: DEMO_ACCOUNT.email,
-      role: 'owner',
-      status: 'active',
-      passwordHash: await hashPassword(DEMO_ACCOUNT.password, phone),
-      createdAt: daysAgo(14, 10, 0)
-    });
-    Database.data.devices[phone] = Device.createState();
-
-    // Yesterday: one successful LOCATE, one CONTACT, and one failed attempt.
-    const home = SAMPLE_PLACES[0];
-    const locateAt = daysAgo(1, 9, 12);
-    const contactAt = daysAgo(1, 9, 20);
-    const failedAt = daysAgo(1, 23, 41);
-    const mapLink = `https://maps.google.com/?q=${home.lat},${home.lng}`;
-
-    Database.data.messages.push(
-      { id: Database.newId('sms'), owner: phone, direction: 'in', from: DEMO_SENDER, to: phone, text: '•••••• LOCATE', at: locateAt, result: 'completed' },
-      { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: DEMO_SENDER, text: `MyHelper LOCATE: Live location: ${home.label} (${home.lat}, ${home.lng}). Map: ${mapLink}`, at: locateAt, result: 'completed' },
-      { id: Database.newId('sms'), owner: phone, direction: 'in', from: DEMO_SENDER, to: phone, text: '•••••• CONTACT Taylor', at: contactAt, result: 'completed' },
-      { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: DEMO_SENDER, text: 'MyHelper CONTACT: Taylor Lee: (202) 555-0105', at: contactAt, result: 'completed' },
-      { id: Database.newId('sms'), owner: phone, direction: 'in', from: '2025550142', to: phone, text: '•••••• LOCK', at: failedAt, result: 'failed-password' },
-      { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: '2025550142', text: GENERIC_REPLY, at: failedAt, result: 'failed-password' }
+  if (Database.needsLegacyDemoOwnerMigration) {
+    Database.needsLegacyDemoOwnerMigration = false;
+    Database.deleteAccount(DEMO_OWNER_ACCOUNT.phone, false);
+    Database.data.deletedDemoOwners = Database.data.deletedDemoOwners.filter(
+      phone => phone !== DEMO_OWNER_ACCOUNT.phone
     );
-    Database.data.failedAttempts.push({ id: Database.newId('fail'), owner: phone, from: '2025550142', at: failedAt });
-    Database.data.locations.push({ owner: phone, label: home.label, lat: home.lat, lng: home.lng, at: locateAt, source: 'Live GPS' });
   }
 
   const demoAdmin = Database.findUser(DEMO_ADMIN.phone);

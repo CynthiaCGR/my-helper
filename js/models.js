@@ -225,10 +225,20 @@ const Validator = {
     const email = String(details.email || '').trim().toLowerCase();
 
     if (name.length < 2) errors.name = 'Enter your name (at least 2 characters).';
-    if (phone.length < 10 || phone.length > 15) errors.phone = 'Enter a phone number with 10–15 digits.';
-    else if (Database.findUser(phone)) errors.phone = 'This phone number is already registered.';
-    if (!this.isEmail(email)) errors.email = 'Enter a valid email address.';
-    else if (Database.findUser(email)) errors.email = 'This email is already registered.';
+    if (phone.length < 10 || phone.length > 15) {
+      errors.phone = 'Enter a phone number with 10–15 digits.';
+    } else if (Database.data.deletedAccounts.some(account => account.phone === phone)) {
+      errors.phone = 'This phone number was used by a deleted account and cannot be registered again.';
+    } else if (Database.findUser(phone)) {
+      errors.phone = 'This phone number is already registered.';
+    }
+    if (!this.isEmail(email)) {
+      errors.email = 'Enter a valid email address.';
+    } else if (Database.data.deletedAccounts.some(account => account.email === email)) {
+      errors.email = 'This email was used by a deleted account and cannot be registered again.';
+    } else if (Database.findUser(email)) {
+      errors.email = 'This email is already registered.';
+    }
     return errors;
   },
 

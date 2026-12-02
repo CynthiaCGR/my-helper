@@ -29,7 +29,15 @@ App.ready.then(user => {
     form.querySelector('button[type="submit"]').focus();
   }
 
-  document.getElementById('fill-demo').addEventListener('click', () => fillSampleAccount(DEMO_ACCOUNT, 'owner'));
+  document.getElementById('fill-demo').addEventListener('click', () => {
+    if (user) return showToast('You are already logged in.', 'info');
+    const owner = Database.findUser(DEMO_OWNER_ACCOUNT.phone) || Database.findUser(DEMO_OWNER_ACCOUNT.email);
+    if (!owner) {
+      alertBox.textContent = 'Registration needed: Jordan Demo is not registered yet. Use Register sample Owner to register first.';
+      return;
+    }
+    fillSampleAccount({ email: owner.email, password: DEMO_OWNER_ACCOUNT.password }, 'owner');
+  });
   document.getElementById('fill-admin').addEventListener('click', () => fillSampleAccount(DEMO_ADMIN, 'admin'));
 
   form.addEventListener('submit', async event => {

@@ -12,7 +12,6 @@ App.ready.then(user => {
   const textInput = document.getElementById('sms-text');
   const sendButton = document.getElementById('send-button');
   const threadBox = document.getElementById('thread');
-  const traceBox = document.getElementById('trace');
   const phoneBox = document.getElementById('phone');
   const unlockForm = document.getElementById('unlock-form');
   const pinInput = document.getElementById('unlock-pin');
@@ -23,8 +22,8 @@ App.ready.then(user => {
 
   fromInput.value = formatPhone(DEMO_SENDER);
   toInput.value = formatPhone(user.phone);
-  document.getElementById('password-hint').textContent = user.phone === DEMO_ACCOUNT.phone
-    ? `Sample account password: ${DEMO_ACCOUNT.password}  ·  Commands are not case-sensitive.`
+  document.getElementById('password-hint').textContent = user.phone === DEMO_OWNER_ACCOUNT.phone
+    ? `Sample account password: ${DEMO_OWNER_ACCOUNT.password}  ·  Commands are not case-sensitive.`
     : 'Use the password you set when you registered. Commands are not case-sensitive.';
 
   /* ---- Quick command buttons: keep the typed password, swap the command */
@@ -49,8 +48,6 @@ App.ready.then(user => {
     const text = textInput.value;
     const result = await MyHelper.handleSMS({ from: fromInput.value, to: toInput.value, text });
     sendButton.disabled = false;
-
-    renderTrace(result.trace);
 
     if (!result.delivered) {
       const problem = result.trace[0].detail;
@@ -78,6 +75,15 @@ App.ready.then(user => {
 
     refreshAll();
     if (result.action === 'ring') ringPhone();
+  });
+
+  document.getElementById('reset-usage').addEventListener('click', () => {
+    if (!MyHelper.resetToday(user.phone)) {
+      showToast('Could not reset the daily request count.', 'error');
+      return;
+    }
+    renderUsage();
+    showToast('Daily request count reset for testing.', 'info');
   });
 
   /* ---- Device controls --------------------------------------------- */
@@ -122,13 +128,8 @@ App.ready.then(user => {
     const left = MyHelper.remainingToday(user.phone);
     const dots = Array.from({ length: DAILY_LIMIT }, (_, i) => `<span class="${i < DAILY_LIMIT - left ? 'used' : ''}"></span>`).join('');
     document.getElementById('usage').innerHTML = `
-      <span><strong>${left} of ${DAILY_LIMIT}</strong> requests left today <span class="usage-dots" aria-hidden="true">${dots}</span></span>
-      <button type="button" class="link-button" id="reset-usage">Reset today's count (demo)</button>`;
-    document.getElementById('reset-usage').addEventListener('click', () => {
-      MyHelper.resetToday(user.phone);
-      renderUsage();
-      showToast('Daily request count reset for testing.', 'info');
-    });
+      <span><strong>${left} of ${DAILY_LIMIT}</strong> requests left today <span class="usage-dots" aria-hidden="true">${dots}</span></span>`;
+    document.getElementById('reset-usage-count').textContent = `${left} of ${DAILY_LIMIT} requests`;
   }
 
   function renderThread() {
@@ -168,25 +169,6 @@ App.ready.then(user => {
         showToast('Message restored. Check the number, then press Send.', 'info');
       });
     });
-  }
-
-  function renderTrace(trace) {
-    const caption = document.getElementById('trace-caption');
-    if (!trace || !trace.length) {
-      caption.textContent = 'Send a message to see each step.';
-      traceBox.innerHTML = MyHelper.STEPS.map(s => `<li><span class="marker"></span><span class="step-label">${s.label}</span></li>`).join('');
-      return;
-    }
-    caption.textContent = 'Each step follows the activity diagram (Figure 12.2).';
-    traceBox.innerHTML = MyHelper.STEPS.map(s => {
-      const entry = trace.find(t => t.id === s.id);
-      const status = entry ? entry.status : 'skipped';
-      const mark = status === 'done' ? '✓' : status === 'error' ? '!' : '';
-      const detail = entry ? entry.detail : 'Skipped';
-      return `<li class="${status}"><span class="marker" aria-hidden="true">${mark}</span>
-        <span class="step-label">${s.label}</span>
-        <span class="step-detail"><span class="visually-hidden">${status}: </span>${escapeHtml(detail)}</span></li>`;
-    }).join('');
   }
 
   function renderDevice() {
@@ -278,6 +260,5 @@ App.ready.then(user => {
 
   updateClock();
   setInterval(updateClock, 30000);
-  renderTrace(null);
   refreshAll();
 });
