@@ -91,8 +91,8 @@ App.ready.then(() => {
     }
 
     Session.clear();
-    Flash.set('Account created. Sign in as User with the details you just registered. In the simulator, use a different number for the borrowed phone.');
-    window.location.href = 'login.html?role=user';
+    Flash.set('Account created. Sign in as Owner.');
+    window.location.href = 'login.html?role=owner';
   });
 
   renderStrength();

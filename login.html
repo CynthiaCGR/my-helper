@@ -14,7 +14,7 @@
   <main id="main" class="container">
     <div class="auth-wrap">
       <section>
-        <p class="eyebrow">Owner, user &amp; admin access</p>
+        <p class="eyebrow">Owner &amp; admin access</p>
         <h1>Welcome back.</h1>
         <p class="muted">Log in to open the simulator, see your SMS history and check whether anyone tried to use your phone.</p>
         <div class="demo-box" style="margin-top:20px">
@@ -31,15 +31,6 @@
           Password: <code>Admin#2026</code>
           <div class="button-row" style="margin-top:12px">
             <button type="button" class="btn btn-small" id="fill-admin">Fill admin account</button>
-          </div>
-        </div>
-        <div class="demo-box" style="margin-top:12px">
-          <p style="margin:0 0 8px"><strong>Sample user account — register first</strong></p>
-          Phone: <code>(202) 555-0120</code> or email <code>user@myhelper.test</code><br>
-          Password: <code>HelperUser#2026</code>
-          <p class="small muted" style="margin:8px 0 0">This sample is not pre-registered. Create it from Register before using these credentials.</p>
-          <div class="button-row" style="margin-top:12px">
-            <button type="button" class="btn btn-small" id="fill-user">Fill user account</button>
           </div>
         </div>
         <p class="small muted" style="margin-top:10px">Demo credentials only. This browser simulation does not provide production-grade admin security.</p>
@@ -61,7 +52,6 @@
             <label for="login-role">Account type</label>
             <select id="login-role">
               <option value="owner">Owner</option>
-              <option value="user">User (registered account)</option>
               <option value="admin">Administrator</option>
             </select>
           </div>
@@ -74,7 +64,7 @@
             <input id="login-password" type="password" autocomplete="current-password" required>
           </div>
           <button type="submit" class="btn btn-primary btn-wide">Log in <span aria-hidden="true">→</span></button>
-          <p class="small muted" style="margin-top:12px">Choose User for an account created with Register. Sign in as the owner of the phone you want to locate; use a different fictional number in the simulator’s “From” field to model the borrowed phone.</p>
+          <p class="small muted" style="margin-top:12px">Register your phone before signing in as Owner. Use a different fictional number in the simulator’s “From” field to model the borrowed phone.</p>
           <p class="small muted center" style="margin-top:14px">New to My Helper? <a href="register.html">Create an account</a></p>
         </form>
       </section>

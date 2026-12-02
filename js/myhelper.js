@@ -56,7 +56,7 @@ const MyHelper = {
 
   resetToday(phone) {
     delete Database.data.usage[phone];
-    Database.save();
+    return Database.save();
   },
 
   /* ---- Main flow ------------------------------------------------------ */
@@ -80,6 +80,10 @@ const MyHelper = {
     const record = Database.findUser(recipient);
     if (!record) {
       step('send', 'error', `Not delivered: no My Helper phone is registered to ${formatPhone(recipient) || 'that number'}. Check the number and resend.`);
+      return result;
+    }
+    if (record.role === 'owner' && record.status === 'suspended') {
+      step('send', 'error', 'My Helper is not active for this phone.');
       return result;
     }
     const user = new User(record);

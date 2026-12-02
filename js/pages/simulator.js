@@ -4,7 +4,7 @@
 'use strict';
 
 App.ready.then(user => {
-  if (!App.requireLogin()) return;
+  if (!App.requireRole('owner')) return;
 
   const form = document.getElementById('sms-form');
   const fromInput = document.getElementById('sms-from');

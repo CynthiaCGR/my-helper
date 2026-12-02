@@ -12,7 +12,7 @@ const RESULT_LABELS = {
 };
 
 App.ready.then(user => {
-  if (!App.requireLogin()) return;
+  if (!App.requireRole('owner')) return;
 
   const filter = document.getElementById('sms-filter');
 

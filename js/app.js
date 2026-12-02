@@ -31,7 +31,7 @@ function localDateKey(date = new Date()) {
 }
 
 function formatRole(role) {
-  return ({ admin: 'Administrator', owner: 'Owner', user: 'User' })[role] || 'User';
+  return role === 'admin' ? 'Administrator' : 'Owner';
 }
 
 /* ---- Login session (stored in this browser only) ----------------------- */
@@ -92,19 +92,31 @@ function setFieldError(input, message) {
 }
 
 /* ---- Layout ------------------------------------------------------------ */
-const NAV_LINKS = [
-  { href: 'index.html', label: 'Home', page: 'home' },
-  { href: 'commands.html', label: 'Commands', page: 'commands' },
-  { href: 'simulator.html', label: 'Simulator', page: 'simulator' },
-  { href: 'history.html', label: 'History', page: 'history' },
-  { href: 'account.html', label: 'Account', page: 'account' }
-];
+const NAV_LINKS = {
+  public: [
+    { href: 'index.html', label: 'Home', page: 'home' },
+    { href: 'commands.html', label: 'Commands', page: 'commands' }
+  ],
+  owner: [
+    { href: 'index.html', label: 'Home', page: 'home' },
+    { href: 'commands.html', label: 'Commands', page: 'commands' },
+    { href: 'simulator.html', label: 'Simulator', page: 'simulator' },
+    { href: 'history.html', label: 'History', page: 'history' },
+    { href: 'account.html', label: 'Account', page: 'account' }
+  ],
+  admin: [
+    { href: 'index.html', label: 'Home', page: 'home' },
+    { href: 'commands.html', label: 'Commands', page: 'commands' },
+    { href: 'admin.html', label: 'Dashboard', page: 'admin' }
+  ]
+};
 
 function renderHeader(user) {
   const holder = document.getElementById('site-header');
   if (!holder) return;
   const current = document.body.dataset.page;
-  const links = NAV_LINKS.map(link =>
+  const navLinks = !user ? NAV_LINKS.public : user.role === 'admin' ? NAV_LINKS.admin : NAV_LINKS.owner;
+  const links = navLinks.map(link =>
     `<a href="${link.href}"${link.page === current ? ' aria-current="page"' : ''}>${link.label}</a>`
   ).join('');
   const accountArea = user
@@ -163,12 +175,20 @@ function renderFooter() {
 /* ---- Start-up ---------------------------------------------------------- */
 const App = {
   user: null,
+  sessionNotice: null,
 
   async init() {
     Database.load();
     await ensureDemoData();
     const record = Database.findUser(Session.get());
-    this.user = record ? new User(record) : null;
+    if (record && record.role === 'owner' && record.status === 'suspended') {
+      Session.clear();
+      this.user = null;
+      this.sessionNotice = 'Your account is suspended. Contact the administrator.';
+      Flash.set(this.sessionNotice, 'info');
+    } else {
+      this.user = record ? new User(record) : null;
+    }
     renderHeader(this.user);
     renderFooter();
     const flash = Flash.take();
@@ -176,12 +196,43 @@ const App = {
     return this.user;
   },
 
+  confirmTwice(button, idleText, armedText, action) {
+    let armed = false;
+    let timer = null;
+    const disarm = () => {
+      armed = false;
+      button.textContent = idleText;
+      button.classList.remove('armed');
+    };
+    button.addEventListener('click', () => {
+      if (!armed) {
+        armed = true;
+        button.textContent = armedText;
+        button.classList.add('armed');
+        timer = setTimeout(disarm, 5000);
+        return;
+      }
+      clearTimeout(timer);
+      disarm();
+      action();
+    });
+  },
+
   // Pages that need a logged-in user call this first.
   requireLogin() {
-    if (this.user) return true;
+    return this.requireRole('owner');
+  },
+
+  requireRole(role) {
+    if (this.user && this.user.role === role) return true;
     const page = window.location.pathname.split('/').pop() || 'index.html';
-    Flash.set('Please log in to use that page.', 'info');
-    window.location.href = 'login.html?next=' + encodeURIComponent(page);
+    const message = this.user
+      ? `That page is for ${role === 'admin' ? 'administrators' : 'owners'} only.`
+      : this.sessionNotice || 'Please log in to use that page.';
+    this.sessionNotice = null;
+    if (this.user) Session.clear();
+    Flash.set(message, 'info');
+    window.location.href = 'login.html?next=' + encodeURIComponent(page) + '&role=' + encodeURIComponent(role);
     return false;
   }
 };

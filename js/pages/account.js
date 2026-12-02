@@ -3,7 +3,7 @@
 'use strict';
 
 App.ready.then(user => {
-  if (!App.requireLogin()) return;
+  if (!App.requireRole('owner')) return;
 
   const name = document.getElementById('acc-name');
   const email = document.getElementById('acc-email');
@@ -57,39 +57,10 @@ App.ready.then(user => {
     showToast('Password updated. Use your new password in texts.');
   });
 
-  // Two-click confirmation for destructive actions (no pop-up dialogs).
-  function confirmTwice(button, idleText, armedText, action) {
-    let armed = false;
-    let timer = null;
-    button.addEventListener('click', () => {
-      if (!armed) {
-        armed = true;
-        button.textContent = armedText;
-        button.classList.add('armed');
-        timer = setTimeout(() => {
-          armed = false;
-          button.textContent = idleText;
-          button.classList.remove('armed');
-        }, 5000);
-        return;
-      }
-      clearTimeout(timer);
-      action();
-    });
-  }
-
-  confirmTwice(document.getElementById('delete-button'), 'Delete my account', 'Click again to permanently delete', () => {
+  App.confirmTwice(document.getElementById('delete-button'), 'Delete my account', 'Click again to permanently delete', () => {
     Database.deleteAccount(user.phone);
     Session.clear();
     Flash.set('Your account and all of its data were deleted.', 'info');
     window.location.href = 'index.html';
-  });
-
-  confirmTwice(document.getElementById('reset-button'), 'Reset all sample data', 'Click again to reset everything', async () => {
-    Database.resetAll();
-    await ensureDemoData();
-    Session.clear();
-    Flash.set('Sample data restored. Log in with the sample account to continue.', 'info');
-    window.location.href = 'login.html';
   });
 });

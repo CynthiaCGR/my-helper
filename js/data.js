@@ -50,6 +50,18 @@ const DEMO_ADMIN = {
   email: 'admin@myhelper.test',
   password: 'Admin#2026'
 };
+const DEMO_SUSPENDED_OWNER = {
+  name: 'Morgan Suspended',
+  phone: '2025550130',
+  email: 'suspended@myhelper.test',
+  password: 'Suspended#2026'
+};
+const DEMO_FAILED_OWNER = {
+  name: 'Casey Watch',
+  phone: '2025550131',
+  email: 'watch@myhelper.test',
+  password: 'Watch#2026'
+};
 // These are registration examples only; this account is not created until someone registers it.
 const DEMO_USER_ACCOUNT = {
   name: 'Taylor Sample',
@@ -132,7 +144,7 @@ const Database = {
     d.messages = d.messages.filter(m => m.owner !== phone);
     d.failedAttempts = d.failedAttempts.filter(a => a.owner !== phone);
     d.locations = d.locations.filter(l => l.owner !== phone);
-    this.save();
+    return this.save();
   },
 
   resetAll() {
@@ -142,8 +154,8 @@ const Database = {
 };
 
 /* --------------------------------------------------------------------------
-   Sample data: creates demo owner/admin accounts the first time the site is
-   opened in a browser. The owner account also gets past activity for History.
+   Sample data: creates demo owner/admin and dashboard accounts the first time
+   the site is opened in a browser. The demo owner gets past History activity.
    -------------------------------------------------------------------------- */
 async function ensureDemoData() {
   const demoOwner = Database.findUser(DEMO_ACCOUNT.phone);
@@ -154,6 +166,7 @@ async function ensureDemoData() {
       phone,
       email: DEMO_ACCOUNT.email,
       role: 'owner',
+      status: 'active',
       passwordHash: await hashPassword(DEMO_ACCOUNT.password, phone),
       createdAt: daysAgo(14, 10, 0)
     });
@@ -176,8 +189,6 @@ async function ensureDemoData() {
     );
     Database.data.failedAttempts.push({ id: Database.newId('fail'), owner: phone, from: '2025550142', at: failedAt });
     Database.data.locations.push({ owner: phone, label: home.label, lat: home.lat, lng: home.lng, at: locateAt, source: 'Live GPS' });
-  } else if (demoOwner && demoOwner.email === DEMO_ACCOUNT.email) {
-    demoOwner.role = 'owner';
   }
 
   const demoAdmin = Database.findUser(DEMO_ADMIN.phone);
@@ -188,25 +199,63 @@ async function ensureDemoData() {
       phone,
       email: DEMO_ADMIN.email,
       role: 'admin',
+      status: 'active',
       passwordHash: await hashPassword(DEMO_ADMIN.password, phone),
       createdAt: new Date().toISOString()
     });
     Database.data.devices[phone] = Device.createState();
-  } else if (demoAdmin && demoAdmin.email === DEMO_ADMIN.email) {
-    demoAdmin.role = 'admin';
-    demoAdmin.passwordHash = await hashPassword(DEMO_ADMIN.password, demoAdmin.phone);
-    if (!Database.data.devices[demoAdmin.phone]) Database.data.devices[demoAdmin.phone] = Device.createState();
   }
 
-  for (const record of Database.data.users) {
-    if (record.phone === DEMO_ACCOUNT.phone && record.email === DEMO_ACCOUNT.email) {
-      record.role = 'owner';
-    } else if (!record.role || record.role === 'owner') {
-      record.role = 'user';
+  const suspendedOwner = Database.findUser(DEMO_SUSPENDED_OWNER.phone);
+  if (!suspendedOwner && !Database.findUser(DEMO_SUSPENDED_OWNER.email)) {
+    const phone = DEMO_SUSPENDED_OWNER.phone;
+    Database.data.users.push({
+      name: DEMO_SUSPENDED_OWNER.name,
+      phone,
+      email: DEMO_SUSPENDED_OWNER.email,
+      role: 'owner',
+      status: 'suspended',
+      passwordHash: await hashPassword(DEMO_SUSPENDED_OWNER.password, phone),
+      createdAt: daysAgo(7, 12, 0)
+    });
+    Database.data.devices[phone] = Device.createState();
+  }
+
+  const failedOwner = Database.findUser(DEMO_FAILED_OWNER.phone);
+  if (!failedOwner && !Database.findUser(DEMO_FAILED_OWNER.email)) {
+    const phone = DEMO_FAILED_OWNER.phone;
+    Database.data.users.push({
+      name: DEMO_FAILED_OWNER.name,
+      phone,
+      email: DEMO_FAILED_OWNER.email,
+      role: 'owner',
+      status: 'active',
+      passwordHash: await hashPassword(DEMO_FAILED_OWNER.password, phone),
+      createdAt: daysAgo(3, 12, 0)
+    });
+    Database.data.devices[phone] = Device.createState();
+
+    const now = new Date();
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0);
+    const elapsedToday = now.getTime() - startOfDay.getTime();
+    for (let i = 0; i < 4; i++) {
+      const at = new Date(startOfDay.getTime() + elapsedToday * (i + 1) / 5);
+      Database.data.failedAttempts.push({
+        id: Database.newId('fail'),
+        owner: phone,
+        from: `202555018${i}`,
+        at: at.toISOString()
+      });
     }
   }
 
-  Database.save();
+  for (const record of Database.data.users) {
+    if (record.role === 'user' || !record.role) record.role = 'owner';
+    if (!record.status) record.status = 'active';
+  }
+
+  return Database.save();
 }
 
 function daysAgo(days, hour, minute) {

@@ -9,7 +9,8 @@ App.ready.then(user => {
   const roleInput = document.getElementById('login-role');
   const alertBox = document.getElementById('login-alert');
   const requestedRole = new URLSearchParams(window.location.search).get('role');
-  if (['owner', 'admin', 'user'].includes(requestedRole)) roleInput.value = requestedRole;
+  const selectedRole = requestedRole === 'user' ? 'owner' : requestedRole;
+  if (['owner', 'admin'].includes(selectedRole)) roleInput.value = selectedRole;
 
   if (user) {
     document.getElementById('already-in').hidden = false;
@@ -30,7 +31,6 @@ App.ready.then(user => {
 
   document.getElementById('fill-demo').addEventListener('click', () => fillSampleAccount(DEMO_ACCOUNT, 'owner'));
   document.getElementById('fill-admin').addEventListener('click', () => fillSampleAccount(DEMO_ADMIN, 'admin'));
-  document.getElementById('fill-user').addEventListener('click', () => fillSampleAccount(DEMO_USER_ACCOUNT, 'user'));
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -41,7 +41,15 @@ App.ready.then(user => {
 
     const result = await User.login(idInput.value, passwordInput.value, roleInput.value);
     if (!result.ok) {
-      alertBox.textContent = result.error;
+      if (result.code === 'registration-required') {
+        alertBox.append(document.createTextNode(result.error + ' '));
+        const link = document.createElement('a');
+        link.href = 'register.html';
+        link.textContent = 'Register here';
+        alertBox.append(link);
+      } else {
+        alertBox.textContent = result.error;
+      }
       passwordInput.value = '';
       passwordInput.focus();
       return;
@@ -50,7 +58,10 @@ App.ready.then(user => {
     Session.set(result.user.phone);
     Flash.set(`Login successful. Welcome, ${result.user.name}.`);
     const next = new URLSearchParams(window.location.search).get('next');
-    const allowed = ['simulator.html', 'history.html', 'account.html'];
-    window.location.href = allowed.includes(next) ? next : 'simulator.html';
+    const allowed = result.user.role === 'admin'
+      ? ['admin.html']
+      : ['simulator.html', 'history.html', 'account.html'];
+    const fallback = result.user.role === 'admin' ? 'admin.html' : 'simulator.html';
+    window.location.href = allowed.includes(next) ? next : fallback;
   });
 });

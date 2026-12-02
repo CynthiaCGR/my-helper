@@ -30,7 +30,8 @@ class User {
     this.name = record.name;
     this.phone = record.phone;
     this.email = record.email;
-    this.role = record.role || 'user';
+    this.role = record.role || 'owner';
+    this.status = record.status || 'active';
     this.passwordHash = record.passwordHash;
     this.createdAt = record.createdAt;
   }
@@ -48,7 +49,8 @@ class User {
       name: details.name.trim(),
       phone,
       email: details.email.trim().toLowerCase(),
-      role: 'user',
+      role: 'owner',
+      status: 'active',
       passwordHash: await hashPassword(password, phone),
       createdAt: new Date().toISOString()
     };
@@ -62,14 +64,20 @@ class User {
   static async login(identifier, password, expectedRole) {
     const record = Database.findUser(identifier);
     const generic = 'Those details do not match an account. Enter correct details and try again.';
-    if (!record) {
-      const error = expectedRole === 'user'
-        ? 'Registration pending: create this User account on the Register page before signing in.'
-        : generic;
-      return { ok: false, error };
-    }
+    if (!record) return {
+      ok: false,
+      error: expectedRole === 'owner' ? 'Registration needed: no account found. Register your phone first.' : generic,
+      code: expectedRole === 'owner' ? 'registration-required' : 'invalid-credentials'
+    };
     if (await hashPassword(password, record.phone) !== record.passwordHash) return { ok: false, error: generic };
-    if (expectedRole && (record.role || 'user') !== expectedRole) return { ok: false, error: generic };
+    const accountRole = record.role || 'owner';
+    if (expectedRole && accountRole !== expectedRole) {
+      const label = accountRole === 'admin' ? 'Administrator' : 'Owner';
+      return { ok: false, error: `This is an ${label} account. Choose ${label} as the account type.` };
+    }
+    if (accountRole === 'owner' && record.status === 'suspended') {
+      return { ok: false, error: 'This account is suspended. Contact the administrator.' };
+    }
     return { ok: true, user: new User(record) };
   }
 
