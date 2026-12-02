@@ -125,11 +125,24 @@ class User {
 }
 
 /* ---------------------------------------------------------------- Device */
+const DEFAULT_DEVICE_PERMISSIONS = {
+  smsReceiver: true,
+  location: true,
+  readContacts: true,
+  deviceAdmin: true
+};
+
 class Device {
   constructor(phone) {
     this.phone = phone;
     if (!Database.data.devices[phone]) Database.data.devices[phone] = Device.createState();
     this.state = Database.data.devices[phone];
+    if (!this.state.permissions || typeof this.state.permissions !== 'object' || Array.isArray(this.state.permissions)) {
+      this.state.permissions = {};
+    }
+    Object.entries(DEFAULT_DEVICE_PERMISSIONS).forEach(([permission, enabled]) => {
+      if (typeof this.state.permissions[permission] !== 'boolean') this.state.permissions[permission] = enabled;
+    });
   }
 
   static createState() {
@@ -141,7 +154,8 @@ class Device {
       placeIndex: 0,
       // DR-03: the last known location is always saved while the phone is on.
       lastKnown: { label: place.label, lat: place.lat, lng: place.lng, at: new Date().toISOString() },
-      contacts: SAMPLE_CONTACTS.map(c => ({ ...c }))
+      contacts: SAMPLE_CONTACTS.map(c => ({ ...c })),
+      permissions: { ...DEFAULT_DEVICE_PERMISSIONS }
     };
   }
 
@@ -204,8 +218,8 @@ class Device {
 
   movePhone() {
     this.state.placeIndex = (this.state.placeIndex + 1) % SAMPLE_PLACES.length;
-    // While the phone is on, it keeps saving its last known location (DR-03).
-    if (this.state.powered) this.accessLocation();
+    // While the phone is on and location is allowed, save its last known position.
+    if (this.state.powered && this.state.permissions.location) this.accessLocation();
     return this.currentPlace();
   }
 }

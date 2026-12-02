@@ -55,7 +55,7 @@ App.ready.then(user => {
       else if (!text.trim()) setFieldError(textInput, problem);
       else {
         // Error use case: the SMS could not be sent; the user can resend.
-        setFieldError(toInput, 'No My Helper phone is registered to this number.');
+        setFieldError(toInput, problem);
         const parsed = Validator.parseSMS(text);
         undelivered.push({ id: Database.newId('local'), from: onlyDigits(fromInput.value), text: maskPassword(parsed), raw: text, at: new Date().toISOString() });
         freshIds.add(undelivered[undelivered.length - 1].id);

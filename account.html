@@ -20,6 +20,47 @@
 
     <div class="grid-2" style="align-items:start">
       <div>
+        <section class="card" aria-labelledby="permissions-title">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Owner setup</p>
+              <h2 id="permissions-title">Setup &amp; permissions</h2>
+            </div>
+            <span class="pill pill-muted">Simulation</span>
+          </div>
+          <p class="small muted">Choose what My Helper can do on your simulated phone. These settings do not change permissions on a real device.</p>
+          <div class="permission-list">
+            <label class="permission-row">
+              <span class="permission-copy">
+                <span class="permission-title">SMS receiver permission</span>
+                <span class="small muted">Allow My Helper to receive and respond to simulated texts.</span>
+              </span>
+              <input class="permission-toggle" id="permission-sms" type="checkbox" role="switch" data-permission="smsReceiver">
+            </label>
+            <label class="permission-row">
+              <span class="permission-copy">
+                <span class="permission-title">Location permission</span>
+                <span class="small muted">Allow LOCATE to access the simulated phone location.</span>
+              </span>
+              <input class="permission-toggle" id="permission-location" type="checkbox" role="switch" data-permission="location">
+            </label>
+            <label class="permission-row">
+              <span class="permission-copy">
+                <span class="permission-title">Read-only contacts permission</span>
+                <span class="small muted">Allow CONTACT to search the saved sample contacts.</span>
+              </span>
+              <input class="permission-toggle" id="permission-contacts" type="checkbox" role="switch" data-permission="readContacts">
+            </label>
+            <label class="permission-row">
+              <span class="permission-copy">
+                <span class="permission-title">Device administration permission</span>
+                <span class="small muted">Allow LOCK requests to lock the simulated device.</span>
+              </span>
+              <input class="permission-toggle" id="permission-admin" type="checkbox" role="switch" data-permission="deviceAdmin">
+            </label>
+          </div>
+        </section>
+
         <section class="card" aria-labelledby="details-title">
           <h2 id="details-title">Your details</h2>
           <form id="details-form" novalidate>

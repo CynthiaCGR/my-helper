@@ -16,8 +16,26 @@ App.ready.then(user => {
   email.value = user.email;
   document.getElementById('acc-phone').value = formatPhone(user.phone);
 
-  // Contacts (read-only)
+  // Setup and permissions
   const device = new Device(user.phone);
+  document.querySelectorAll('[data-permission]').forEach(input => {
+    const permission = input.dataset.permission;
+    input.checked = device.state.permissions[permission];
+    input.addEventListener('change', () => {
+      const previous = device.state.permissions[permission];
+      device.state.permissions[permission] = input.checked;
+      if (!Database.save()) {
+        device.state.permissions[permission] = previous;
+        input.checked = previous;
+        showToast('Could not save this permission setting.', 'error');
+        return;
+      }
+      const label = input.closest('.permission-row').querySelector('.permission-title').textContent;
+      showToast(`${label} ${input.checked ? 'enabled' : 'disabled'}.`, 'info');
+    });
+  });
+
+  // Contacts (read-only)
   document.getElementById('contact-list').innerHTML = device.state.contacts
     .map(c => `<li><span>${escapeHtml(c.name)}</span><span class="muted">${formatPhone(c.phone)}</span></li>`)
     .join('');

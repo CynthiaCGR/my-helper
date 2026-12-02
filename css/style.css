@@ -402,6 +402,27 @@ code { font-family: ui-monospace, Consolas, monospace; background: var(--green-t
 /* ---- Account ----------------------------------------------------------- */
 .contact-list { list-style: none; padding: 0; margin: 0; }
 .contact-list li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.permission-list { display: grid; margin-top: 14px; }
+.permission-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 13px 0; border-top: 1px solid var(--line); cursor: pointer;
+}
+.permission-copy { display: grid; gap: 3px; }
+.permission-title { font-size: 14px; font-weight: 650; }
+.permission-copy .small { margin: 0; line-height: 1.4; }
+.permission-toggle {
+  appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 44px;
+  width: 44px; height: 26px; padding: 0; margin: 0;
+  border: 1px solid #b8c5bb; border-radius: 999px; background: #e9efea; cursor: pointer;
+}
+.permission-toggle::before {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(24, 49, 47, 0.25);
+  transition: transform 0.18s ease;
+}
+.permission-toggle:checked { background: var(--green); border-color: var(--green); }
+.permission-toggle:checked::before { transform: translateX(18px); }
+.permission-row:hover .permission-title { color: var(--green-dark); }
 .danger-zone { border-color: #ecc5bd; }
 
 /* ---- Footer ------------------------------------------------------------ */

@@ -78,6 +78,10 @@ const MyHelper = {
     }
     const user = new User(record);
     const device = new Device(user.phone);
+    if (!device.state.permissions.smsReceiver) {
+      step('send', 'error', 'The SMS receiver permission is turned off for this phone.');
+      return result;
+    }
     result.delivered = true;
     step('send', 'done', `Delivered to ${formatPhone(user.phone)}.`);
 
@@ -136,6 +140,13 @@ const MyHelper = {
 
     switch (requirement.code) {
       case 'LOCATE': {
+        if (!state.permissions.location) {
+          return {
+            completed: false,
+            summary: 'Location permission is turned off.',
+            reply: 'MyHelper LOCATE: Could not complete. Enable Location permission in Account > Setup & permissions.'
+          };
+        }
         if (state.powered) {
           const live = device.accessLocation();
           addLocationHistory(device.phone, live, 'Live GPS');
@@ -173,6 +184,13 @@ const MyHelper = {
 
       case 'LOCK': {
         if (!state.powered) return offReply('LOCK');
+        if (!state.permissions.deviceAdmin) {
+          return {
+            completed: false,
+            summary: 'Device administration permission is turned off.',
+            reply: 'MyHelper LOCK: Could not complete. Enable Device administration permission in Account > Setup & permissions.'
+          };
+        }
         if (state.locked) return { completed: true, summary: 'Phone was already locked.', reply: 'MyHelper LOCK: Your phone is already locked.' };
         device.lockMobile();
         return { completed: true, summary: 'Screen locked.', reply: 'MyHelper LOCK: Screen locked. Your existing PIN is needed to unlock it.', action: 'lock' };
@@ -181,6 +199,13 @@ const MyHelper = {
       case 'CONTACT': {
         // DR-04: contacts are read on the phone only (no copy on the server).
         if (!state.powered) return offReply('CONTACT');
+        if (!state.permissions.readContacts) {
+          return {
+            completed: false,
+            summary: 'Read-only contacts permission is turned off.',
+            reply: 'MyHelper CONTACT: Could not complete. Enable Read-only contacts permission in Account > Setup & permissions.'
+          };
+        }
         const matches = device.fetchContactDetails(requirement.name);
         if (!matches.length) {
           return { completed: false, summary: `No contact matches "${requirement.name}".`, reply: `MyHelper CONTACT: Could not complete. No contact named "${requirement.name}" was found.` };
