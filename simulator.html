@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulator | My Helper</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="simulator">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <p class="eyebrow">Recovery lab</p>
+      <h1>Text your phone from anywhere.</h1>
+      <p>On the left is a borrowed phone. Text your own number with your password and a command. On the right you can watch what happens to your phone at home and how My Helper handles the message.</p>
+    </div>
+
+    <div class="lab-grid">
+      <!-- Left: the borrowed phone -->
+      <div class="lab-col">
+        <section class="card" aria-labelledby="send-title">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">01 / Borrowed phone</p>
+              <h2 id="send-title">Send a command</h2>
+            </div>
+            <span class="pill">SMS simulator</span>
+          </div>
+
+          <form id="sms-form" novalidate>
+            <div class="two-col">
+              <div class="field">
+                <label for="sms-from">From (the phone you're using)</label>
+                <input id="sms-from" type="tel" inputmode="tel" autocomplete="off" required>
+              </div>
+              <div class="field">
+                <label for="sms-to">To (your phone)</label>
+                <input id="sms-to" type="tel" inputmode="tel" autocomplete="off" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="sms-text">Message</label>
+              <textarea id="sms-text" rows="2" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Your password, a space, then a command, e.g. MyPassw0rd! LOCATE"></textarea>
+              <p class="hint" id="password-hint"></p>
+              <div class="quick" aria-label="Insert a command">
+                <button type="button" data-command="LOCATE">LOCATE</button>
+                <button type="button" data-command="SOUND ON">SOUND ON</button>
+                <button type="button" data-command="LOCK">LOCK</button>
+                <button type="button" data-command="CONTACT Taylor">CONTACT Taylor</button>
+                <button type="button" data-command="CONTACT Alex">CONTACT Alex</button>
+              </div>
+            </div>
+
+            <div class="usage" id="usage" aria-live="polite"></div>
+
+            <p class="sms-warning">Simulation: messages stay in this browser. A real SMS would be visible to the borrowed phone's owner and carrier.</p>
+            <button type="submit" class="btn btn-primary btn-wide" id="send-button">Send simulated SMS <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="thread-title">
+          <div class="card-head">
+            <h2 id="thread-title">Conversation on the borrowed phone</h2>
+          </div>
+          <p class="small muted" id="thread-caption"></p>
+          <div class="thread" id="thread" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- Right: the user's phone and the processing steps -->
+      <div class="lab-col">
+        <section class="card" aria-labelledby="device-title">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">02 / Your phone at home</p>
+              <h2 id="device-title">Device preview</h2>
+            </div>
+            <span class="pill" id="power-pill"></span>
+          </div>
+
+          <div class="phone" id="phone" aria-live="polite">
+            <p class="phone-time" id="phone-time"></p>
+            <div class="phone-icon" id="phone-icon" aria-hidden="true"></div>
+            <p class="phone-title" id="phone-title"></p>
+            <p class="phone-sub" id="phone-sub"></p>
+            <div class="phone-chips"><span id="chip-sound"></span><span id="chip-lock"></span></div>
+          </div>
+
+          <form class="unlock-form" id="unlock-form" novalidate hidden>
+            <div class="field">
+              <label for="unlock-pin">Phone PIN <span class="muted">(sample PIN: 2468)</span></label>
+              <input id="unlock-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+            </div>
+            <button type="submit" class="btn">Unlock</button>
+          </form>
+
+          <dl class="status-list" id="status-list"></dl>
+
+          <h3 style="margin-top:20px">Demo controls</h3>
+          <p class="small muted">These only change the simulated phone, so you can test different situations.</p>
+          <div class="controls">
+            <button type="button" class="btn btn-small" id="power-button"></button>
+            <button type="button" class="btn btn-small" id="move-button">Move phone to a new place</button>
+            <button type="button" class="btn btn-small" id="silent-button">Set back to Silent</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="trace-title">
+          <h2 id="trace-title">How My Helper handled it</h2>
+          <p class="small muted" id="trace-caption">Send a message to see each step.</p>
+          <ol class="trace" id="trace"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/myhelper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/simulator.js"></script>
+</body>
+</html>

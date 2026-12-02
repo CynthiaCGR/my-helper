@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register | My Helper</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="register">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="auth-wrap">
+      <section>
+        <p class="eyebrow">Set up once</p>
+        <h1>Get ready before you need it.</h1>
+        <p class="muted">Register your phone and set the password you will put in every text. Use fictional details: this is a classroom simulation and nothing leaves your browser.</p>
+        <div class="notice" style="margin-top:20px">
+          <span aria-hidden="true">⚠️</span>
+          <p>My Helper must be set up on your phone <strong>before</strong> it goes missing. There is no way to set it up afterwards.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="register-title">
+        <ol class="progress" aria-label="Registration steps">
+          <li id="progress-1" class="active">1 · Your details</li>
+          <li id="progress-2">2 · Set password</li>
+        </ol>
+
+        <!-- Step 1: details (pre-condition of Set Password) -->
+        <form id="details-form" novalidate>
+          <h2 id="register-title">Your details</h2>
+          <div class="field">
+            <label for="reg-name">Name</label>
+            <input id="reg-name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="reg-phone">Your phone number</label>
+            <input id="reg-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="e.g. (202) 555-0123" required>
+            <p class="hint">The number of the phone My Helper will protect.</p>
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" type="email" autocomplete="off" placeholder="you@example.com" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-wide">Continue <span aria-hidden="true">→</span></button>
+          <p class="small muted center" style="margin-top:14px">Already registered? <a href="login.html">Log in</a></p>
+        </form>
+
+        <!-- Step 2: set password -->
+        <form id="password-form" novalidate hidden>
+          <h2>Set a strong password</h2>
+          <p class="small muted">You will type this password at the start of every My Helper text.</p>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" type="password" autocomplete="new-password" required aria-describedby="strength-list">
+            <ul class="strength" id="strength-list" aria-live="polite"></ul>
+          </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm password</label>
+            <input id="reg-confirm" type="password" autocomplete="new-password" required>
+          </div>
+          <div class="field">
+            <label class="checkbox"><input type="checkbox" id="reg-ack" required> I understand My Helper only works if it is set up before my phone goes missing.</label>
+          </div>
+          <div class="button-row">
+            <button type="button" class="btn" id="back-button">← Back</button>
+            <button type="submit" class="btn btn-primary" style="flex:1">Create account</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/myhelper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/register.js"></script>
+</body>
+</html>

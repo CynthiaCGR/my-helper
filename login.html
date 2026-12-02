@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | My Helper</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="auth-wrap">
+      <section>
+        <p class="eyebrow">Owner access</p>
+        <h1>Welcome back.</h1>
+        <p class="muted">Log in to open the simulator, see your SMS history and check whether anyone tried to use your phone.</p>
+        <div class="demo-box" style="margin-top:20px">
+          <p style="margin:0 0 8px"><strong>Sample account for testing</strong></p>
+          Phone: <code>(202) 555-0100</code> or email <code>demo@myhelper.test</code><br>
+          Password: <code>Helper#2026</code>
+          <div class="button-row" style="margin-top:12px">
+            <button type="button" class="btn btn-small" id="fill-demo">Fill in sample account</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="login-title">
+        <div id="already-in" hidden>
+          <h2>You're logged in</h2>
+          <p class="muted" id="already-text"></p>
+          <div class="button-row">
+            <a class="btn btn-primary" href="simulator.html">Go to the simulator →</a>
+          </div>
+        </div>
+
+        <form id="login-form" novalidate>
+          <h2 id="login-title">Log in</h2>
+          <p class="form-alert" id="login-alert" role="alert"></p>
+          <div class="field">
+            <label for="login-id">Phone number or email</label>
+            <input id="login-id" type="text" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-wide">Log in <span aria-hidden="true">→</span></button>
+          <p class="small muted center" style="margin-top:14px">New to My Helper? <a href="register.html">Create an account</a></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/myhelper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/login.js"></script>
+</body>
+</html>

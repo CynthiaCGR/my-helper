@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account | My Helper</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="account">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <p class="eyebrow">Owner only</p>
+      <h1>Your account</h1>
+      <p>Update your details, change the password you use in texts, and manage your data.</p>
+    </div>
+
+    <div class="grid-2" style="align-items:start">
+      <div>
+        <section class="card" aria-labelledby="details-title">
+          <h2 id="details-title">Your details</h2>
+          <form id="details-form" novalidate>
+            <div class="field">
+              <label for="acc-name">Name</label>
+              <input id="acc-name" type="text" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="acc-email">Email</label>
+              <input id="acc-email" type="email" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="acc-phone">Registered phone</label>
+              <input id="acc-phone" type="tel" readonly aria-describedby="phone-hint">
+              <p class="hint" id="phone-hint">Your phone number identifies your account and cannot be changed.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Save details</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="password-title">
+          <h2 id="password-title">Change password</h2>
+          <p class="small muted">Your new password is used in every text from now on.</p>
+          <form id="password-form" novalidate>
+            <div class="field">
+              <label for="pw-current">Current password</label>
+              <input id="pw-current" type="password" autocomplete="current-password">
+            </div>
+            <div class="field">
+              <label for="pw-new">New password</label>
+              <input id="pw-new" type="password" autocomplete="new-password">
+              <ul class="strength" id="strength-list" aria-live="polite"></ul>
+            </div>
+            <div class="field">
+              <label for="pw-confirm">Confirm new password</label>
+              <input id="pw-confirm" type="password" autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-primary">Update password</button>
+          </form>
+        </section>
+      </div>
+
+      <div>
+        <section class="card" aria-labelledby="contacts-title">
+          <div class="card-head">
+            <h2 id="contacts-title">Contacts on your phone</h2>
+            <span class="pill pill-muted">Read-only</span>
+          </div>
+          <p class="small muted">My Helper only reads these on the phone to answer CONTACT requests. They are not copied anywhere else. (Sample contacts.)</p>
+          <ul class="contact-list" id="contact-list"></ul>
+        </section>
+
+        <section class="card danger-zone" aria-labelledby="data-title">
+          <h2 id="data-title">Your data</h2>
+          <p class="small muted">Your account, SMS history, failed attempts and location history are kept while your account exists. Deleting your account removes all of it permanently.</p>
+          <div class="button-row">
+            <button type="button" class="btn btn-danger" id="delete-button">Delete my account</button>
+            <button type="button" class="btn" id="reset-button">Reset all sample data</button>
+          </div>
+          <p class="hint">Reset restores the sample account and clears every other account in this browser.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/myhelper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/account.js"></script>
+</body>
+</html>

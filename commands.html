@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commands | My Helper</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="commands">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <p class="eyebrow">Requirements</p>
+      <h1>Commands and rules</h1>
+      <p>Every text starts with your password, then a space, then one command. Send it from any phone that can text, even a basic flip phone, to your own number.</p>
+    </div>
+
+    <section class="card" aria-labelledby="format-title">
+      <h2 id="format-title">Message format</h2>
+      <div class="grid-2">
+        <div>
+          <p class="sms-example">[your password] [command]</p>
+          <p class="small muted">Example with the sample account:</p>
+          <p class="sms-example">Helper#2026 LOCATE</p>
+        </div>
+        <ul class="rules">
+          <li>The password must match exactly (it is case-sensitive).</li>
+          <li>Command words are <strong>not</strong> case-sensitive: <code>locate</code> works the same as <code>LOCATE</code>.</li>
+          <li>My Helper accepts <strong id="limit-text">3</strong> requests a day for each phone.</li>
+          <li>Every request gets a reply SMS sent back to the phone you texted from.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="list-title">
+      <h2 id="list-title" class="section-title">The four commands</h2>
+      <div class="grid-2" id="command-list"></div>
+    </section>
+
+    <section class="card" aria-labelledby="exceptions-title">
+      <h2 id="exceptions-title">When something goes wrong</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Situation</th><th scope="col">What My Helper does</th></tr></thead>
+          <tbody>
+            <tr><td>Wrong or missing password</td><td>Does nothing and replies with a generic "Invalid details" message that does not say which part was wrong. The attempt is logged in your History.</td></tr>
+            <tr><td>Unknown or incomplete command</td><td>Replies with the same generic "Invalid details" message.</td></tr>
+            <tr><td>Phone is off or has no signal</td><td>LOCATE replies with the last known location and when it was saved. SOUND ON, LOCK and CONTACT reply that they could not be completed.</td></tr>
+            <tr><td>Contact not found</td><td>Replies that no contact with that name was found.</td></tr>
+            <tr><td>More than 3 matching contacts</td><td>Replies with the first 3 and asks for a fuller name.</td></tr>
+            <tr><td>Daily limit used up</td><td>Replies that the limit is reached. Try again tomorrow.</td></tr>
+            <tr><td>Wrong number / SMS not delivered</td><td>The message isn't delivered. Check the number and resend.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="notice" style="margin:24px 0">
+      <span aria-hidden="true">⚠️</span>
+      <p><strong>Set up first.</strong> These commands only work if My Helper was registered on your phone before it went missing. <a href="register.html">Register now</a> or try the <a href="simulator.html">simulator</a> with the sample account.</p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/myhelper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/commands.js"></script>
+</body>
+</html>

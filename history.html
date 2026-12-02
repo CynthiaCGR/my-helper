@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>History | My Helper</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="history">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <p class="eyebrow">Owner only</p>
+      <h1>History</h1>
+      <p>Everything My Helper received and sent for your phone, plus any failed password attempts. Passwords are never shown.</p>
+    </div>
+
+    <div class="stat-row" id="stats"></div>
+
+    <section class="card" aria-labelledby="failed-title">
+      <div class="card-head">
+        <div>
+          <h2 id="failed-title">Failed password attempts</h2>
+          <p class="small muted" style="margin:0">Texts that had the wrong password. Check whether someone tried to use your phone.</p>
+        </div>
+      </div>
+      <div id="failed-table"></div>
+    </section>
+
+    <section class="card" aria-labelledby="sms-title">
+      <h2 id="sms-title">SMS history</h2>
+      <div class="toolbar">
+        <label for="sms-filter" class="visually-hidden">Show</label>
+        <select id="sms-filter">
+          <option value="all">All messages</option>
+          <option value="in">Requests received</option>
+          <option value="out">Replies sent</option>
+        </select>
+        <span class="small muted" id="sms-count"></span>
+      </div>
+      <div id="sms-table"></div>
+    </section>
+
+    <section class="card" aria-labelledby="location-title">
+      <h2 id="location-title">Location history</h2>
+      <p class="small muted">Locations sent in reply to LOCATE commands.</p>
+      <div id="location-table"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/myhelper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/history.js"></script>
+</body>
+</html>

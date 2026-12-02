@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="My Helper: control a forgotten phone with one text message from any other phone. Classroom simulation.">
+  <title>My Helper | Your phone, within reach</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">A little help from any phone</p>
+        <h1>Your phone, within reach.</h1>
+        <p class="lead">Left your phone at home? Stuck on silent? Send one text from any phone (even a basic flip phone) to find it, ring it, lock it or get a contact's number. No internet needed on your phone.</p>
+        <div class="button-row" id="hero-actions">
+          <a class="btn btn-primary" href="simulator.html">Open the simulator →</a>
+          <a class="btn" href="register.html">Create an account</a>
+        </div>
+      </div>
+      <aside class="hero-note">
+        <p><strong>Try it without signing up.</strong> A sample account is ready to use:</p>
+        <div class="demo-box">
+          Phone: <code>(202) 555-0100</code><br>
+          Password: <code>Helper#2026</code>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">Everything here is a browser simulation with fictional phones, places and contacts. No real SMS is sent.</p>
+      </aside>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">What My Helper can do by text</h2>
+      <div class="grid-4">
+        <article class="card feature">
+          <div class="icon" aria-hidden="true">📍</div>
+          <h3>Find your phone</h3>
+          <p>Text <code>LOCATE</code> to get its live location, or its last known location if it is switched off.</p>
+        </article>
+        <article class="card feature">
+          <div class="icon" aria-hidden="true">🔔</div>
+          <h3>Turn off silent</h3>
+          <p>Text <code>SOUND ON</code> to switch from silent to normal, then call it and listen for the ring.</p>
+        </article>
+        <article class="card feature">
+          <div class="icon" aria-hidden="true">🔒</div>
+          <h3>Lock it remotely</h3>
+          <p>Text <code>LOCK</code> so nobody can use it. Your usual PIN unlocks it.</p>
+        </article>
+        <article class="card feature">
+          <div class="icon" aria-hidden="true">👤</div>
+          <h3>Get a contact</h3>
+          <p>Text <code>CONTACT</code> and a name to get that person's number back.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section grid-2">
+      <div>
+        <h2 class="section-title">How it works</h2>
+        <ol class="steps">
+          <li><strong>Register and set a strong password</strong> while you still have your phone.</li>
+          <li><strong>From any other phone,</strong> text your own number: your password, then a command.</li>
+          <li><strong>My Helper reads the SMS,</strong> checks the password and checks the request.</li>
+          <li><strong>It does what you asked</strong> and texts the details back to the phone you used.</li>
+        </ol>
+      </div>
+      <div>
+        <h2 class="section-title">Good to know</h2>
+        <div class="notice">
+          <span aria-hidden="true">⚠️</span>
+          <p><strong>Set it up before you need it.</strong> My Helper has to be installed and registered on your phone before it goes missing. It can't be set up afterwards.</p>
+        </div>
+        <ul class="rules" style="margin-top:18px">
+          <li>No OTP and no internet: just your password inside the text.</li>
+          <li>Up to <strong>3 requests a day</strong>.</li>
+          <li>A wrong password gets a generic reply, and the attempt is logged for you to review.</li>
+        </ul>
+        <a href="commands.html">See all commands and rules →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/myhelper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/home.js"></script>
+</body>
+</html>
