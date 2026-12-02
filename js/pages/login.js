@@ -6,20 +6,26 @@ App.ready.then(user => {
   const form = document.getElementById('login-form');
   const idInput = document.getElementById('login-id');
   const passwordInput = document.getElementById('login-password');
+  const roleInput = document.getElementById('login-role');
   const alertBox = document.getElementById('login-alert');
 
   if (user) {
     document.getElementById('already-in').hidden = false;
-    document.getElementById('already-text').textContent = `Signed in as ${user.name} (${formatPhone(user.phone)}). Log out from the menu to switch accounts.`;
+    const role = user.role === 'admin' ? 'Administrator' : 'Owner';
+    document.getElementById('already-text').textContent = `Signed in as ${user.name} (${role}, ${formatPhone(user.phone)}). Log out from the menu to switch accounts.`;
     form.hidden = true;
   }
 
-  document.getElementById('fill-demo').addEventListener('click', () => {
+  function fillSampleAccount(account, role) {
     if (user) return showToast('You are already logged in.', 'info');
-    idInput.value = formatPhone(DEMO_ACCOUNT.phone);
-    passwordInput.value = DEMO_ACCOUNT.password;
+    roleInput.value = role;
+    idInput.value = account.email;
+    passwordInput.value = account.password;
     form.querySelector('button[type="submit"]').focus();
-  });
+  }
+
+  document.getElementById('fill-demo').addEventListener('click', () => fillSampleAccount(DEMO_ACCOUNT, 'owner'));
+  document.getElementById('fill-admin').addEventListener('click', () => fillSampleAccount(DEMO_ADMIN, 'admin'));
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -28,7 +34,7 @@ App.ready.then(user => {
     setFieldError(passwordInput, passwordInput.value ? '' : 'Enter your password.');
     if (!idInput.value.trim() || !passwordInput.value) return;
 
-    const result = await User.login(idInput.value, passwordInput.value);
+    const result = await User.login(idInput.value, passwordInput.value, roleInput.value);
     if (!result.ok) {
       alertBox.textContent = result.error;
       passwordInput.value = '';

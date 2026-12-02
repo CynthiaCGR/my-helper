@@ -104,7 +104,7 @@ function renderHeader(user) {
     `<a href="${link.href}"${link.page === current ? ' aria-current="page"' : ''}>${link.label}</a>`
   ).join('');
   const accountArea = user
-    ? `<span class="nav-user">Hi, ${escapeHtml(user.name.split(' ')[0])}</span>
+    ? `<span class="nav-user">Hi, ${escapeHtml(user.name.split(' ')[0])}${user.role === 'admin' ? ' · Admin' : ''}</span>
        <button type="button" class="btn btn-small" id="logout-button">Log out</button>`
     : `<a href="login.html"${current === 'login' ? ' aria-current="page"' : ''}>Log in</a>
        <a href="register.html" class="btn btn-primary btn-small">Register</a>`;

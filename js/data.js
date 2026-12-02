@@ -44,6 +44,12 @@ const DEMO_ACCOUNT = {
   email: 'demo@myhelper.test',
   password: 'Helper#2026'
 };
+const DEMO_ADMIN = {
+  name: 'Alex Admin',
+  phone: '2025550110',
+  email: 'admin@myhelper.test',
+  password: 'Admin#2026'
+};
 const DEMO_SENDER = '2025550199'; // the "borrowed phone" in sample data
 
 const Database = {
@@ -52,7 +58,7 @@ const Database = {
   emptyData() {
     return {
       version: 1,
-      users: [],          // User records (name, phone, email, password hash)
+      users: [],          // User records (name, phone, email, role, password hash)
       devices: {},        // phone number -> simulated device state
       messages: [],       // SMS history: requests in and replies out
       failedAttempts: [], // FR-07 / SR-03: failed password attempts
@@ -129,39 +135,53 @@ const Database = {
 };
 
 /* --------------------------------------------------------------------------
-   Sample data: creates the demo account (plus some past activity) the first
-   time the site is opened in a browser, so the History page is not empty.
+   Sample data: creates demo owner/admin accounts the first time the site is
+   opened in a browser. The owner account also gets past activity for History.
    -------------------------------------------------------------------------- */
 async function ensureDemoData() {
-  if (Database.findUser(DEMO_ACCOUNT.phone)) return;
+  if (!Database.findUser(DEMO_ACCOUNT.phone) && !Database.findUser(DEMO_ACCOUNT.email)) {
+    const phone = DEMO_ACCOUNT.phone;
+    Database.data.users.push({
+      name: DEMO_ACCOUNT.name,
+      phone,
+      email: DEMO_ACCOUNT.email,
+      role: 'owner',
+      passwordHash: await hashPassword(DEMO_ACCOUNT.password, phone),
+      createdAt: daysAgo(14, 10, 0)
+    });
+    Database.data.devices[phone] = Device.createState();
 
-  const phone = DEMO_ACCOUNT.phone;
-  Database.data.users.push({
-    name: DEMO_ACCOUNT.name,
-    phone,
-    email: DEMO_ACCOUNT.email,
-    passwordHash: await hashPassword(DEMO_ACCOUNT.password, phone),
-    createdAt: daysAgo(14, 10, 0)
-  });
-  Database.data.devices[phone] = Device.createState();
+    // Yesterday: one successful LOCATE, one CONTACT, and one failed attempt.
+    const home = SAMPLE_PLACES[0];
+    const locateAt = daysAgo(1, 9, 12);
+    const contactAt = daysAgo(1, 9, 20);
+    const failedAt = daysAgo(1, 23, 41);
+    const mapLink = `https://maps.google.com/?q=${home.lat},${home.lng}`;
 
-  // Yesterday: one successful LOCATE, one CONTACT, and one failed attempt.
-  const home = SAMPLE_PLACES[0];
-  const locateAt = daysAgo(1, 9, 12);
-  const contactAt = daysAgo(1, 9, 20);
-  const failedAt = daysAgo(1, 23, 41);
-  const mapLink = `https://maps.google.com/?q=${home.lat},${home.lng}`;
+    Database.data.messages.push(
+      { id: Database.newId('sms'), owner: phone, direction: 'in', from: DEMO_SENDER, to: phone, text: '•••••• LOCATE', at: locateAt, result: 'completed' },
+      { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: DEMO_SENDER, text: `MyHelper LOCATE: Live location: ${home.label} (${home.lat}, ${home.lng}). Map: ${mapLink}`, at: locateAt, result: 'completed' },
+      { id: Database.newId('sms'), owner: phone, direction: 'in', from: DEMO_SENDER, to: phone, text: '•••••• CONTACT Taylor', at: contactAt, result: 'completed' },
+      { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: DEMO_SENDER, text: 'MyHelper CONTACT: Taylor Lee: (202) 555-0105', at: contactAt, result: 'completed' },
+      { id: Database.newId('sms'), owner: phone, direction: 'in', from: '2025550142', to: phone, text: '•••••• LOCK', at: failedAt, result: 'failed-password' },
+      { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: '2025550142', text: GENERIC_REPLY, at: failedAt, result: 'failed-password' }
+    );
+    Database.data.failedAttempts.push({ id: Database.newId('fail'), owner: phone, from: '2025550142', at: failedAt });
+    Database.data.locations.push({ owner: phone, label: home.label, lat: home.lat, lng: home.lng, at: locateAt, source: 'Live GPS' });
+  }
 
-  Database.data.messages.push(
-    { id: Database.newId('sms'), owner: phone, direction: 'in', from: DEMO_SENDER, to: phone, text: '•••••• LOCATE', at: locateAt, result: 'completed' },
-    { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: DEMO_SENDER, text: `MyHelper LOCATE: Live location: ${home.label} (${home.lat}, ${home.lng}). Map: ${mapLink}`, at: locateAt, result: 'completed' },
-    { id: Database.newId('sms'), owner: phone, direction: 'in', from: DEMO_SENDER, to: phone, text: '•••••• CONTACT Taylor', at: contactAt, result: 'completed' },
-    { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: DEMO_SENDER, text: 'MyHelper CONTACT: Taylor Lee: (202) 555-0105', at: contactAt, result: 'completed' },
-    { id: Database.newId('sms'), owner: phone, direction: 'in', from: '2025550142', to: phone, text: '•••••• LOCK', at: failedAt, result: 'failed-password' },
-    { id: Database.newId('sms'), owner: phone, direction: 'out', from: phone, to: '2025550142', text: GENERIC_REPLY, at: failedAt, result: 'failed-password' }
-  );
-  Database.data.failedAttempts.push({ id: Database.newId('fail'), owner: phone, from: '2025550142', at: failedAt });
-  Database.data.locations.push({ owner: phone, label: home.label, lat: home.lat, lng: home.lng, at: locateAt, source: 'Live GPS' });
+  if (!Database.findUser(DEMO_ADMIN.phone) && !Database.findUser(DEMO_ADMIN.email)) {
+    const phone = DEMO_ADMIN.phone;
+    Database.data.users.push({
+      name: DEMO_ADMIN.name,
+      phone,
+      email: DEMO_ADMIN.email,
+      role: 'admin',
+      passwordHash: await hashPassword(DEMO_ADMIN.password, phone),
+      createdAt: new Date().toISOString()
+    });
+    Database.data.devices[phone] = Device.createState();
+  }
 
   Database.save();
 }

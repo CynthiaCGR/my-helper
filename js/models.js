@@ -30,6 +30,7 @@ class User {
     this.name = record.name;
     this.phone = record.phone;
     this.email = record.email;
+    this.role = record.role || 'owner';
     this.passwordHash = record.passwordHash;
     this.createdAt = record.createdAt;
   }
@@ -47,6 +48,7 @@ class User {
       name: details.name.trim(),
       phone,
       email: details.email.trim().toLowerCase(),
+      role: 'owner',
       passwordHash: await hashPassword(password, phone),
       createdAt: new Date().toISOString()
     };
@@ -57,11 +59,12 @@ class User {
   }
 
   // Sequence diagram steps 1–4: enter details → validate → success / "enter correct details".
-  static async login(identifier, password) {
+  static async login(identifier, password, expectedRole) {
     const record = Database.findUser(identifier);
     const generic = 'Those details do not match an account. Enter correct details and try again.';
     if (!record) return { ok: false, error: generic };
     if (await hashPassword(password, record.phone) !== record.passwordHash) return { ok: false, error: generic };
+    if (expectedRole && (record.role || 'owner') !== expectedRole) return { ok: false, error: generic };
     return { ok: true, user: new User(record) };
   }
 

@@ -14,17 +14,26 @@
   <main id="main" class="container">
     <div class="auth-wrap">
       <section>
-        <p class="eyebrow">Owner access</p>
+        <p class="eyebrow">Owner &amp; admin access</p>
         <h1>Welcome back.</h1>
         <p class="muted">Log in to open the simulator, see your SMS history and check whether anyone tried to use your phone.</p>
         <div class="demo-box" style="margin-top:20px">
-          <p style="margin:0 0 8px"><strong>Sample account for testing</strong></p>
+          <p style="margin:0 0 8px"><strong>Sample owner account</strong></p>
           Phone: <code>(202) 555-0100</code> or email <code>demo@myhelper.test</code><br>
           Password: <code>Helper#2026</code>
           <div class="button-row" style="margin-top:12px">
-            <button type="button" class="btn btn-small" id="fill-demo">Fill in sample account</button>
+            <button type="button" class="btn btn-small" id="fill-demo">Fill owner account</button>
           </div>
         </div>
+        <div class="demo-box" style="margin-top:12px">
+          <p style="margin:0 0 8px"><strong>Sample admin account</strong></p>
+          Email: <code>admin@myhelper.test</code><br>
+          Password: <code>Admin#2026</code>
+          <div class="button-row" style="margin-top:12px">
+            <button type="button" class="btn btn-small" id="fill-admin">Fill admin account</button>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top:10px">Demo credentials only. This browser simulation does not provide production-grade admin security.</p>
       </section>
 
       <section class="card" aria-labelledby="login-title">
@@ -39,6 +48,13 @@
         <form id="login-form" novalidate>
           <h2 id="login-title">Log in</h2>
           <p class="form-alert" id="login-alert" role="alert"></p>
+          <div class="field">
+            <label for="login-role">Account type</label>
+            <select id="login-role">
+              <option value="owner">Owner</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
           <div class="field">
             <label for="login-id">Phone number or email</label>
             <input id="login-id" type="text" autocomplete="username" required>
