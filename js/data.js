@@ -10,8 +10,8 @@
 
 const STORAGE_KEY = 'myhelper-data-v1';
 
-// Sequence diagram (Figure 12.3): "Can send SMS 5 times a day".
-const DAILY_LIMIT = 5;
+// Demo allowance: each owner may send up to 10 SMS requests per day.
+const DAILY_LIMIT = 10;
 
 // Sample screen PIN for the simulated phone. Interview FR-05 says the phone's
 // existing PIN unlocks it; 2468 is carried forward from the paired prototype.

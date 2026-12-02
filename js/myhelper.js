@@ -27,7 +27,7 @@ const COMMANDS = [
 const GENERIC_REPLY = 'MyHelper: Invalid details. Check your password and command, then try again.';
 
 const MyHelper = {
-  /* ---- Daily limit (sequence diagram loop: 5 requests a day) ---------- */
+  /* ---- Daily limit (10 requests per owner per day) ------------------- */
   usage(phone) {
     const today = localDateKey();
     const entry = Database.data.usage[phone];

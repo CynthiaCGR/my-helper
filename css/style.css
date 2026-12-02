@@ -191,19 +191,10 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 .hero::before {
   content: ""; position: absolute; z-index: -1; inset: 8px 0 8px 18%;
-  border-radius: 32px; pointer-events: none;
+  border-radius: 32px; pointer-events: none; opacity: 0.82;
   background:
-    radial-gradient(ellipse 190px 115px at 72% 48%, transparent 68%, rgba(23, 101, 82, 0.14) 69% 70%, transparent 71%),
-    radial-gradient(ellipse 135px 88px at 88% 57%, transparent 68%, rgba(23, 101, 82, 0.12) 69% 70%, transparent 71%),
-    radial-gradient(ellipse 260px 145px at 47% 25%, transparent 72%, rgba(23, 101, 82, 0.1) 73% 73.5%, transparent 74.5%),
-    linear-gradient(132deg, transparent 47%, rgba(23, 101, 82, 0.1) 47.2% 47.7%, transparent 48%),
-    linear-gradient(30deg, transparent 62%, rgba(23, 101, 82, 0.08) 62.2% 62.7%, transparent 63%),
-    radial-gradient(circle at 74% 48%, rgba(127, 211, 184, 0.2), transparent 17%);
-}
-.hero::after {
-  content: ""; position: absolute; z-index: -1; width: 12px; height: 12px;
-  left: 75%; top: 46%; border-radius: 50%; pointer-events: none;
-  background: var(--green); box-shadow: 0 0 0 7px rgba(23, 101, 82, 0.12);
+    linear-gradient(90deg, rgba(243, 245, 242, 0.96), rgba(243, 245, 242, 0.64) 28%, rgba(243, 245, 242, 0.12) 72%),
+    url("../assets/home-map.svg") 64% center / cover no-repeat;
 }
 .hero p.lead { font-size: 18px; color: var(--muted); max-width: 580px; }
 #hero-actions .btn:hover,
@@ -297,13 +288,21 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .strength li.ok::before { content: "✓ "; font-weight: 700; }
 
 /* ---- Simulator --------------------------------------------------------- */
-.lab-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; padding-bottom: 40px; }
-.lab-col { display: grid; gap: 20px; }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; padding-bottom: 40px; }
+.lab-col { display: grid; gap: 16px; }
 .lab-col .card + .card { margin-top: 0; }
-.send-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(210px, 0.8fr); gap: 20px; align-items: start; }
+.lab-grid .card { padding: 24px; box-shadow: 0 2px 10px rgba(35, 59, 34, 0.045); }
+.lab-grid .card:hover { transform: none; box-shadow: 0 3px 12px rgba(35, 59, 34, 0.07); }
+.send-layout { display: grid; grid-template-columns: minmax(190px, 0.75fr) minmax(0, 1.25fr); gap: 14px; align-items: start; }
+.send-layout .card-head { align-items: center; margin-bottom: 12px; }
+.send-layout .field { margin-bottom: 12px; }
+.send-layout textarea { min-height: 72px; }
 .instruction-card h2 { font-size: 19px; }
-.instruction-list { padding-left: 20px; margin: 14px 0; font-size: 14px; }
-.instruction-list li { margin-bottom: 10px; }
+.instruction-card { background: #f9fbf8; }
+.instruction-card .small { line-height: 1.45; }
+.instruction-list { padding-left: 20px; margin: 12px 0; font-size: 14px; }
+.instruction-list li { margin-bottom: 8px; }
+.instruction-list li::marker { color: var(--green); font-weight: 700; }
 .reset-count { background: var(--green-tint); border-radius: 9px; padding: 10px 12px; font-size: 14px; }
 
 .quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
@@ -313,11 +312,13 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
   background: var(--green-tint); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin: 14px 0;
 }
+.send-layout .usage { margin: 10px 0; padding: 8px 12px; }
 .usage-dots { display: inline-flex; gap: 5px; margin-left: 8px; vertical-align: middle; }
 .usage-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
 .usage-dots span.used { background: #c9d6cd; }
 
 .sms-warning { font-size: 12px; color: var(--muted); }
+.send-layout .sms-warning { line-height: 1.45; margin-bottom: 10px; }
 
 .thread {
   display: flex; flex-direction: column; gap: 10px;

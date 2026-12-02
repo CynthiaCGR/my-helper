@@ -22,6 +22,18 @@
       <!-- Left: the borrowed phone -->
       <div class="lab-col">
         <div class="send-layout">
+          <aside class="card instruction-card" aria-labelledby="instruction-title">
+            <p class="eyebrow">Quick start</p>
+            <h2 id="instruction-title">How to try it</h2>
+            <ol class="instruction-list">
+              <li>Keep the owner’s registered phone in <strong>To</strong>.</li>
+              <li>Use a different fictional number in <strong>From</strong>.</li>
+              <li>Enter your account password, a space, then a command.</li>
+              <li>Choose a command button or type <code>LOCATE</code>, then send.</li>
+            </ol>
+            <p class="small muted">To try a new owner account, register it before signing in. The sample registration is not created until you submit the form. This demo sends no real SMS and does not access a real phone.</p>
+          </aside>
+
           <section class="card" aria-labelledby="send-title">
             <div class="card-head">
               <div>
@@ -61,18 +73,6 @@
               <button type="submit" class="btn btn-primary btn-wide" id="send-button">Send simulated SMS <span aria-hidden="true">→</span></button>
             </form>
           </section>
-
-          <aside class="card instruction-card" aria-labelledby="instruction-title">
-            <p class="eyebrow">Quick start</p>
-            <h2 id="instruction-title">How to try it</h2>
-            <ol class="instruction-list">
-              <li>Keep the owner’s registered phone in <strong>To</strong>.</li>
-              <li>Use a different fictional number in <strong>From</strong>.</li>
-              <li>Enter your account password, a space, then a command.</li>
-              <li>Choose a command button or type <code>LOCATE</code>, then send.</li>
-            </ol>
-            <p class="small muted">To try a new owner account, register it before signing in. The sample registration is not created until you submit the form. This demo sends no real SMS and does not access a real phone.</p>
-          </aside>
         </div>
 
         <section class="card" aria-labelledby="thread-title">
@@ -130,7 +130,7 @@
             </div>
             <span class="pill">Reset anytime</span>
           </div>
-          <p class="small muted">Try the daily allowance again without waiting for tomorrow. Resetting is available at any time and does not change the five-request limit.</p>
+          <p class="small muted">Try the daily allowance again without waiting for tomorrow. Resetting is available at any time and does not change the ten-request limit.</p>
           <p class="reset-count"><strong>Remaining today:</strong> <span id="reset-usage-count"></span></p>
           <button type="button" class="btn" id="reset-usage">Reset today's count (demo)</button>
         </section>

@@ -223,25 +223,44 @@ App.ready.then(user => {
     setTimeout(() => { phoneBox.classList.remove('ringing'); renderDevice(); }, 2400);
   }
 
-  // A short, quiet ringtone using the Web Audio API (no sound files needed).
-  function playRingtone() {
+  // Two smooth dual-tone bursts make the simulated ring sound more like a phone.
+  async function playRingtone() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      showToast('This browser does not support ringtone audio. The phone will still ring visually.', 'info');
+      return;
+    }
+
+    const ctx = new AudioCtx();
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      [0, 0.35, 0.7].forEach(offset => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime + offset);
-        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + offset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.25);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(ctx.currentTime + offset);
-        osc.stop(ctx.currentTime + offset + 0.3);
+      if (ctx.state === 'suspended') await ctx.resume();
+      const start = ctx.currentTime + 0.04;
+      [0, 1.05].forEach(offset => {
+        const ringStart = start + offset;
+        const ringEnd = ringStart + 0.78;
+        [440, 480].forEach((frequency, index) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const volume = index === 0 ? 0.05 : 0.035;
+          osc.type = 'sine';
+          osc.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, ringStart);
+          gain.gain.exponentialRampToValueAtTime(volume, ringStart + 0.035);
+          gain.gain.setValueAtTime(volume, ringEnd - 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ringEnd);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(ringStart);
+          osc.stop(ringEnd + 0.02);
+        });
       });
-      setTimeout(() => ctx.close(), 1500);
-    } catch (error) { /* sound is optional */ }
+      setTimeout(() => {
+        if (ctx.state !== 'closed') ctx.close().catch(error => console.warn('Could not close ringtone audio.', error));
+      }, 2200);
+    } catch (error) {
+      console.warn('Could not play the simulated ringtone.', error);
+      if (ctx.state !== 'closed') ctx.close().catch(closeError => console.warn('Could not close ringtone audio.', closeError));
+      showToast('The phone is still ringing visually, but audio could not play.', 'info');
+    }
   }
 
   function updateClock() {
