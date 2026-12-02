@@ -50,6 +50,13 @@ const DEMO_ADMIN = {
   email: 'admin@myhelper.test',
   password: 'Admin#2026'
 };
+// These are registration examples only; this account is not created until someone registers it.
+const DEMO_USER_ACCOUNT = {
+  name: 'Taylor Sample',
+  phone: '2025550120',
+  email: 'user@myhelper.test',
+  password: 'HelperUser#2026'
+};
 const DEMO_SENDER = '2025550199'; // the "borrowed phone" in sample data
 
 const Database = {
@@ -139,7 +146,8 @@ const Database = {
    opened in a browser. The owner account also gets past activity for History.
    -------------------------------------------------------------------------- */
 async function ensureDemoData() {
-  if (!Database.findUser(DEMO_ACCOUNT.phone) && !Database.findUser(DEMO_ACCOUNT.email)) {
+  const demoOwner = Database.findUser(DEMO_ACCOUNT.phone);
+  if (!demoOwner && !Database.findUser(DEMO_ACCOUNT.email)) {
     const phone = DEMO_ACCOUNT.phone;
     Database.data.users.push({
       name: DEMO_ACCOUNT.name,
@@ -168,9 +176,12 @@ async function ensureDemoData() {
     );
     Database.data.failedAttempts.push({ id: Database.newId('fail'), owner: phone, from: '2025550142', at: failedAt });
     Database.data.locations.push({ owner: phone, label: home.label, lat: home.lat, lng: home.lng, at: locateAt, source: 'Live GPS' });
+  } else if (demoOwner && demoOwner.email === DEMO_ACCOUNT.email) {
+    demoOwner.role = 'owner';
   }
 
-  if (!Database.findUser(DEMO_ADMIN.phone) && !Database.findUser(DEMO_ADMIN.email)) {
+  const demoAdmin = Database.findUser(DEMO_ADMIN.phone);
+  if (!demoAdmin && !Database.findUser(DEMO_ADMIN.email)) {
     const phone = DEMO_ADMIN.phone;
     Database.data.users.push({
       name: DEMO_ADMIN.name,
@@ -181,6 +192,18 @@ async function ensureDemoData() {
       createdAt: new Date().toISOString()
     });
     Database.data.devices[phone] = Device.createState();
+  } else if (demoAdmin && demoAdmin.email === DEMO_ADMIN.email) {
+    demoAdmin.role = 'admin';
+    demoAdmin.passwordHash = await hashPassword(DEMO_ADMIN.password, demoAdmin.phone);
+    if (!Database.data.devices[demoAdmin.phone]) Database.data.devices[demoAdmin.phone] = Device.createState();
+  }
+
+  for (const record of Database.data.users) {
+    if (record.phone === DEMO_ACCOUNT.phone && record.email === DEMO_ACCOUNT.email) {
+      record.role = 'owner';
+    } else if (!record.role || record.role === 'owner') {
+      record.role = 'user';
+    }
   }
 
   Database.save();

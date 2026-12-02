@@ -28,6 +28,27 @@ App.ready.then(() => {
       .join('');
   }
 
+  document.getElementById('fill-registration-demo').addEventListener('click', () => {
+    if (detailsForm.hidden) showStep(1);
+    name.value = DEMO_USER_ACCOUNT.name;
+    phone.value = formatPhone(DEMO_USER_ACCOUNT.phone);
+    email.value = DEMO_USER_ACCOUNT.email;
+    const errors = Validator.validateRegistration({ name: name.value, phone: phone.value, email: email.value });
+    setFieldError(name, errors.name);
+    setFieldError(phone, errors.phone);
+    setFieldError(email, errors.email);
+    if (Object.keys(errors).length) {
+      detailsForm.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
+
+    password.value = confirm.value = DEMO_USER_ACCOUNT.password;
+    setFieldError(password, '');
+    setFieldError(confirm, '');
+    renderStrength();
+    showStep(2);
+  });
+
   // Step 1 → validate details (Validate_Registration)
   detailsForm.addEventListener('submit', event => {
     event.preventDefault();
@@ -69,9 +90,9 @@ App.ready.then(() => {
       return;
     }
 
-    Session.set(result.user.phone);
-    Flash.set('Account created. Your phone is protected by My Helper. Try sending a command.');
-    window.location.href = 'simulator.html';
+    Session.clear();
+    Flash.set('Account created. Sign in as User with the details you just registered. In the simulator, use a different number for the borrowed phone.');
+    window.location.href = 'login.html?role=user';
   });
 
   renderStrength();

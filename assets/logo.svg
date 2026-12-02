@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">My Helper phone location logo</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#237b64"/>
+      <stop offset="1" stop-color="#114c3f"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#background)"/>
+  <path d="M32 10c-9.4 0-17 7.6-17 17 0 12.2 17 27 17 27s17-14.8 17-27c0-9.4-7.6-17-17-17Z" fill="#fff"/>
+  <circle cx="32" cy="27" r="10.5" fill="#176552"/>
+  <path d="M28 20.5h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" fill="none" stroke="#fff" stroke-width="1.8"/>
+  <path d="M29.5 23h5m-5 8h5" stroke="#7fd3b8" stroke-linecap="round" stroke-width="1.8"/>
+  <circle cx="32" cy="29" r="1" fill="#7fd3b8"/>
+</svg>

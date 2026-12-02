@@ -30,6 +30,10 @@ function localDateKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+function formatRole(role) {
+  return ({ admin: 'Administrator', owner: 'Owner', user: 'User' })[role] || 'User';
+}
+
 /* ---- Login session (stored in this browser only) ----------------------- */
 const Session = {
   KEY: 'myhelper-session',
@@ -104,7 +108,7 @@ function renderHeader(user) {
     `<a href="${link.href}"${link.page === current ? ' aria-current="page"' : ''}>${link.label}</a>`
   ).join('');
   const accountArea = user
-    ? `<span class="nav-user">Hi, ${escapeHtml(user.name.split(' ')[0])}${user.role === 'admin' ? ' · Admin' : ''}</span>
+    ? `<span class="nav-user">Hi, ${escapeHtml(user.name.split(' ')[0])} · ${formatRole(user.role)}</span>
        <button type="button" class="btn btn-small" id="logout-button">Log out</button>`
     : `<a href="login.html"${current === 'login' ? ' aria-current="page"' : ''}>Log in</a>
        <a href="register.html" class="btn btn-primary btn-small">Register</a>`;
