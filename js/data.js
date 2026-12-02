@@ -62,6 +62,11 @@ const DEMO_FAILED_OWNER = {
   email: 'watch@myhelper.test',
   password: 'Watch#2026'
 };
+const DEMO_OWNER_PHONES = [
+  DEMO_ACCOUNT.phone,
+  DEMO_SUSPENDED_OWNER.phone,
+  DEMO_FAILED_OWNER.phone
+];
 // These are registration examples only; this account is not created until someone registers it.
 const DEMO_USER_ACCOUNT = {
   name: 'Taylor Sample',
@@ -82,7 +87,8 @@ const Database = {
       messages: [],       // SMS history: requests in and replies out
       failedAttempts: [], // FR-07 / SR-03: failed password attempts
       locations: [],      // DR-02: location history
-      usage: {}           // phone number -> { date, count } for the daily limit
+      usage: {},          // phone number -> { date, count } for the daily limit
+      deletedDemoOwners: []
     };
   },
 
@@ -96,6 +102,7 @@ const Database = {
     this.data = parsed && Array.isArray(parsed.users)
       ? Object.assign(this.emptyData(), parsed)
       : this.emptyData();
+    if (!Array.isArray(this.data.deletedDemoOwners)) this.data.deletedDemoOwners = [];
     return this.data;
   },
 
@@ -138,6 +145,9 @@ const Database = {
   // BR-04: deleting an account permanently removes all of its data.
   deleteAccount(phone) {
     const d = this.data;
+    if (DEMO_OWNER_PHONES.includes(phone) && !d.deletedDemoOwners.includes(phone)) {
+      d.deletedDemoOwners.push(phone);
+    }
     d.users = d.users.filter(u => u.phone !== phone);
     delete d.devices[phone];
     delete d.usage[phone];
@@ -159,7 +169,7 @@ const Database = {
    -------------------------------------------------------------------------- */
 async function ensureDemoData() {
   const demoOwner = Database.findUser(DEMO_ACCOUNT.phone);
-  if (!demoOwner && !Database.findUser(DEMO_ACCOUNT.email)) {
+  if (!demoOwner && !Database.findUser(DEMO_ACCOUNT.email) && !Database.data.deletedDemoOwners.includes(DEMO_ACCOUNT.phone)) {
     const phone = DEMO_ACCOUNT.phone;
     Database.data.users.push({
       name: DEMO_ACCOUNT.name,
@@ -207,7 +217,7 @@ async function ensureDemoData() {
   }
 
   const suspendedOwner = Database.findUser(DEMO_SUSPENDED_OWNER.phone);
-  if (!suspendedOwner && !Database.findUser(DEMO_SUSPENDED_OWNER.email)) {
+  if (!suspendedOwner && !Database.findUser(DEMO_SUSPENDED_OWNER.email) && !Database.data.deletedDemoOwners.includes(DEMO_SUSPENDED_OWNER.phone)) {
     const phone = DEMO_SUSPENDED_OWNER.phone;
     Database.data.users.push({
       name: DEMO_SUSPENDED_OWNER.name,
@@ -222,7 +232,7 @@ async function ensureDemoData() {
   }
 
   const failedOwner = Database.findUser(DEMO_FAILED_OWNER.phone);
-  if (!failedOwner && !Database.findUser(DEMO_FAILED_OWNER.email)) {
+  if (!failedOwner && !Database.findUser(DEMO_FAILED_OWNER.email) && !Database.data.deletedDemoOwners.includes(DEMO_FAILED_OWNER.phone)) {
     const phone = DEMO_FAILED_OWNER.phone;
     Database.data.users.push({
       name: DEMO_FAILED_OWNER.name,
