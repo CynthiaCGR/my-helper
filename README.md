@@ -1,4 +1,4 @@
-# My Helper- Solution to everyday problem 
+# My Helper- Solution to an Everyday Problem 
 A simulation of a service that lets you control your forgotten or missplaced phone with one text message from any other phone. 
 
 # Purpose 
