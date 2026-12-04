@@ -19,7 +19,7 @@ Other features:
 - A daily request limit per phone to prevent abuse
 
 # How to try it 
-Open the cite link " https://cynthiacgr.github.io/my-helper/ "
+Open the site link " https://cynthiacgr.github.io/my-helper/ "
 2. Go to **Register**, click the sample button, then confirm and create the account. (The account isn't created until you submit the form.)
 3. Log in as the Owner or Admin.
 4. Open the **Simulator**. Keep the owner's registered phone in **To** and enter a different fictional number in **From** to model a borrowed phone.
@@ -37,7 +37,6 @@ Open the cite link " https://cynthiacgr.github.io/my-helper/ "
 - This is a simulation, not a working product. It can't locate, ring or lock a real phone.
 - The service would need to be installed and registered on a phone before it goes missing.
 - Data is stored only in your browser, so clearing site data removes the account.
-- SMS delivery issues (wrong number, undelivered message) are not simulated beyond what the Commands page describes.
 
 # Admin Page
-MyHelper also has an Admin login with its own Home,Commands, and Dashboard tabs. If an owner forgets their password or needs account information, an administrator can help from the Dashboard. As with the rest of the demo, all admin data is fictional and stays in your browser.
+MyHelper also has an Admin login with its own Home,Commands, and Dashboard tabs. .The admin can view account stats and failed-attempt counts, suspend or reactivate owners, reset an owner's daily limit, and delete accounts. To protect privacy, the admin cannot see passwords, messages, contacts or locations.
