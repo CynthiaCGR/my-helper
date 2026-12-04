@@ -19,7 +19,7 @@ Other features:
 - A daily request limit per phone to prevent abuse
 
 # How to try it 
-Open the cite link "
+Open the cite link " https://cynthiacgr.github.io/my-helper/ "
 2. Go to **Register**, click the sample button, then confirm and create the account. (The account isn't created until you submit the form.)
 3. Log in as the Owner or Admin.
 4. Open the **Simulator**. Keep the owner's registered phone in **To** and enter a different fictional number in **From** to model a borrowed phone.
