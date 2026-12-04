@@ -1,5 +1,5 @@
 # My Helper- Solution to an Everyday Problem 
-A simulation of a service that lets you control your forgotten or missplaced phone with one text message from any other phone. 
+A simulation of a service that lets you control your forgotten or misplaced phone with one text message from any other phone. 
 
 # Purpose 
 MyHelper addresses the everyday problem of losing or misplacing your phone. If you leave it at home or it's stuck on silent, you can find it, ring it, lock it, or look up a contact's number, without needing internet on your phone.
@@ -39,4 +39,4 @@ Open the site link " https://cynthiacgr.github.io/my-helper/ "
 - Data is stored only in your browser, so clearing site data removes the account.
 
 # Admin Page
-MyHelper also has an Admin login with its own Home,Commands, and Dashboard tabs. .The admin can view account stats and failed-attempt counts, suspend or reactivate owners, reset an owner's daily limit, and delete accounts. To protect privacy, the admin cannot see passwords, messages, contacts or locations.
+MyHelper also has an Admin login with its own Home, Commands, and Dashboard tabs. The admin can view account stats and failed-attempt counts, suspend or reactivate owners, reset an owner's daily limit, and delete accounts. To protect privacy, the admin cannot see passwords, messages, contacts or locations.
